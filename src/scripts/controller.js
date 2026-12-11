@@ -69,7 +69,13 @@ export default class Controller {
       },
     });
 
+    // Hand history passed in the URL as base64: `?text=...` or `#text=...`
+    // (the hash form never reaches the server). Loaded once the images are ready.
+    this.hand_params = Controller.readHandFromUrl();
+
     const tryPreLoadLog = () => {
+      if (this.hand_params) return this.handLoad(this.hand_params);
+
       const isFile = window.location.protocol === "file:";
 
       if (isFile) this.model.tryLoadFromHardDrive(this);
@@ -77,50 +83,26 @@ export default class Controller {
     };
 
     this.view.setImages(tryPreLoadLog, this);
+  }
 
-    // 1️⃣ Grab the query string
-    const queryString = window.location.search; // e.g. "?data=SGVsbG8gd29ybGQ%3D"
+  static readHandFromUrl() {
+    const hash = window.location.hash.replace(/^#/, "");
+    const encoded =
+      new URLSearchParams(window.location.search).get("text") ||
+      new URLSearchParams(hash).get("text");
 
-    // 2️⃣ Parse it
-    const params = new URLSearchParams(queryString);
+    if (!encoded) return null;
 
-    // 3️⃣ Get the specific parameter (replace 'data' with your key)
-    const encoded = params.get("text");
-    if (!encoded) {
-      console.error('Parameter "data" not found');
-    }
-
-    // 4️⃣ URL‑decode first (query strings are percent‑encoded)
-    const percentDecoded = decodeURIComponent(encoded);
-
-    // 5️⃣ Base64‑decode to plain text
-    let decoded;
     try {
-      // atob works with standard Base64; for Unicode strings use TextDecoder
-      const binary = atob(percentDecoded);
-      // Convert binary string → Uint8Array → UTF‑8 text
-      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-      decoded = new TextDecoder().decode(bytes);
+      // Accept standard and URL-safe base64, with or without padding
+      let b64 = encoded.replace(/ /g, "+").replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
     } catch (e) {
-      console.error("Base64 decode failed:", e);
+      console.error("Could not decode hand history from URL:", e);
+      return null;
     }
-
-    console.log("Decoded text:", decoded);
-
-    this.hand_params = decoded;
-
-    // this.view.openHH.isPressed = false
-    console.debug(this.view.loadHandHistory)
-    this.view.openHH.handlers.click()
-    // this.view.loadHHBogus.click();
-    // .bind({"spaghetti": this.handlerOpenHH_onClick});
-    // this.view.openHH.handlers.spaghetti.click() 
-    // console.debug(this.view.openHH)
-
-
-    // this.view.openHH.handlers.click();
-    // this.view.loadHHBogus.click()
-    // this.view.loadHHBogus.click();
   }
 
   /**
@@ -213,9 +195,7 @@ export default class Controller {
 
     this.view.stopPlayback();
 
-    this.handLoad(this.hand_params);
-
-    // this.view.loadHH.click();
+    this.view.loadHH.click();
   };
 
   handlerLoadHandHistory_onChange = (event) => {
