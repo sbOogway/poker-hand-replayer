@@ -1,5 +1,6 @@
 import ease from '../eases/pokerhand/index';
-import { head } from './fns';
+import { head, rear } from './fns';
+import { getKnownCards } from './equity';
 
 /**
  * 
@@ -72,6 +73,10 @@ export default function (lines, index, count) {
     const players = ease.createPlayers(lines, buttonSeat, gameMode);
 
     const histories = ease.createHistories(lines, players);
+
+    // Cards known by the end of the hand, used to draw equities on every street
+    const knownCards = getKnownCards(rear(histories).players);
+    histories.forEach(history => { history.knownCards = knownCards; });
 
     const handsListItem = ease.createHandsListItem(players, histories, mainInfo);
 

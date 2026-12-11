@@ -1,4 +1,5 @@
 import fns, { head, pureValue, thousandSeparator, twoDecimalOrWhole } from '@/scripts/units/fns';
+import { getEquities } from '@/scripts/units/equity';
 import { HistoryT } from '@/scripts/units/history';
 import { PlayerT } from '@/scripts/units/player';
 import View from '@/scripts/view';
@@ -380,6 +381,67 @@ const middlePotValue = function (history, displayValueAbsx) {
     drawTextCenter(this.context, text, 'white', point);
 };
 
+/**
+ * Draws each player's equity under their stack box, but only when every
+ * player still in the hand has known hole cards and there are two or more.
+ *
+ * @this {View}
+ * @param {HistoryT} history
+ * @param {number} tableMax
+ */
+const equities = function (history, tableMax) {
+
+    const known = history.knownCards;
+
+    if (!known) return;
+
+    const live = history.players.filter(p => p.inPlay);
+
+    if (live.length < 2) return;
+
+    const hands = live.map(p => known[p.seat]);
+
+    if (hands.some(h => !h)) return;
+
+    const values = getEquities(hands, history.streetCards || []);
+
+    if (!values) return;
+
+    const best = Math.max(...values);
+
+    live.forEach((player, i) => {
+
+        const displayPosition = displayPositions(tableMax).find(x => player.seat === x.seatAjusted);
+
+        const text = `${(values[i] * 100).toFixed(1)}%`;
+
+        this.context.font = 'bold 12px Arial';
+
+        const width = this.context.measureText(text).width + 12;
+        const height = 16;
+        const x = displayPosition.status.x + 46 - width / 2;
+        const y = displayPosition.status.y + 35;
+
+        this.context.globalAlpha = .85;
+        this.context.fillStyle = '#111';
+        this.context.beginPath();
+        this.context.moveTo(x + 4, y);
+        this.context.arcTo(x + width, y, x + width, y + height, 4);
+        this.context.arcTo(x + width, y + height, x, y + height, 4);
+        this.context.arcTo(x, y + height, x, y, 4);
+        this.context.arcTo(x, y, x + width, y, 4);
+        this.context.closePath();
+        this.context.fill();
+        this.context.globalAlpha = 1;
+
+        const color = values[i] === best ? '#7ee07e' : '#ffffff';
+
+        drawTextCenter(this.context, text, color, { x: x + width / 2, y: y + height / 2 + 1 });
+    });
+
+    this.context.font = '11px Arial';
+};
+
 export default {
 
     /**
@@ -414,6 +476,8 @@ export default {
         chipsValues.call(this, history.players, tableMax, displayValueAbsx);
 
         streetCards.call(this, history.streetCards);
+
+        equities.call(this, history, tableMax);
 
         easeMiddlePot.call(this, history, tableMax, displayValueAbsx);
 
