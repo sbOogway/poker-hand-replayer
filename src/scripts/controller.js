@@ -69,8 +69,9 @@ export default class Controller {
       },
     });
 
-    // Hand history passed in the URL as base64: `?text=...` or `#text=...`
-    // (the hash form never reaches the server). Loaded once the images are ready.
+    // Hand history from `window.RIROPO_HAND` (embeds), or from the URL as
+    // base64: `?text=...` or `#text=...` (the hash form never reaches the
+    // server). Loaded once the images are ready.
     this.hand_params = Controller.readHandFromUrl();
 
     const tryPreLoadLog = () => {
@@ -86,6 +87,10 @@ export default class Controller {
   }
 
   static readHandFromUrl() {
+    // Embedded use: the host page sets the raw hand history as a global
+    if (typeof window.RIROPO_HAND === "string" && window.RIROPO_HAND.trim())
+      return window.RIROPO_HAND;
+
     const hash = window.location.hash.replace(/^#/, "");
     const encoded =
       new URLSearchParams(window.location.search).get("text") ||

@@ -30,5 +30,15 @@ module.exports = {
         }
     },
     productionSourceMap: false,
-    publicPath: ''
+    publicPath: '',
+    // Stable file names (js/app.js, js/chunk-vendors.js) so the build can be
+    // embedded from a CDN, e.g. cdn.jsdelivr.net/gh/<user>/<repo>@<commit>/js/app.js
+    filenameHashing: false,
+    chainWebpack: config => {
+        // Inline every image as a data URI so the bundle works from any origin
+        config.module
+            .rule('images')
+            .use('url-loader')
+            .tap(options => Object.assign({}, options, { limit: Infinity }));
+    }
 }
