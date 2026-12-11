@@ -382,8 +382,10 @@ const middlePotValue = function (history, displayValueAbsx) {
 };
 
 /**
- * Draws each player's equity under their stack box, but only when every
- * player still in the hand has known hole cards and there are two or more.
+ * Draws each player's equity under their stack box, from preflop on, when
+ * two or more players still in the hand have known hole cards (the hands
+ * that reach showdown). Live players whose cards are never shown are
+ * left out of the calculation. Hidden when the "equities" box is unchecked.
  *
  * @this {View}
  * @param {HistoryT} history
@@ -391,17 +393,17 @@ const middlePotValue = function (history, displayValueAbsx) {
  */
 const equities = function (history, tableMax) {
 
+    if (this.showEquities && !this.showEquities.checked) return;
+
     const known = history.knownCards;
 
     if (!known) return;
 
-    const live = history.players.filter(p => p.inPlay);
+    const live = history.players.filter(p => p.inPlay && known[p.seat]);
 
     if (live.length < 2) return;
 
     const hands = live.map(p => known[p.seat]);
-
-    if (hands.some(h => !h)) return;
 
     const values = getEquities(hands, history.streetCards || []);
 

@@ -57,6 +57,12 @@ export default {
         width: 10, height: 14
     },
 
+    // x is set at runtime, right after the "stacks in BBs" label
+    showEquities: {
+        x: 0, y: 462,
+        width: 10, height: 14
+    },
+
     searchHand: {
         x: 0, y: 595 - 44,
         width: 96, height: 44

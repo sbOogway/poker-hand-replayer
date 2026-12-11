@@ -81,6 +81,7 @@ export default class View {
             chat: chatRect,
             handsList: handsListRect,
             showBigBlinds: showBBsRect,
+            showEquities: showEquitiesRect,
             searchHand: searchHandRect,
             clearHandFilter: clearRect,
             // shareHand: shareHandRect,
@@ -104,6 +105,10 @@ export default class View {
 
         const showBBsText = 'stacks in BBs';
         this.showBigBlinds = new CheckBox(this, showBBsRect, showBBsText);
+
+        showEquitiesRect.x = showBBsRect.x + this.showBigBlinds.rect.width + 12;
+        this.showEquities = new CheckBox(this, showEquitiesRect, 'equities');
+        this.showEquities.checked = true;
 
         const hiddenNot3d = { state: buttonStates.hidden, is3d: false };
 
@@ -143,6 +148,7 @@ export default class View {
         await this.fullWindowed.setImages(this.images.fullWindowed, { row: 0 });
 
         this.showBigBlinds.setImage();
+        this.showEquities.setImage();
 
         this.resetScreen();
     }
@@ -169,6 +175,7 @@ export default class View {
         this.nextHand.bind(handlers.nextHand);
         this.handsList.bind(handlers.handsList);
         this.showBigBlinds.bind(handlers.showBigBlinds);
+        this.showEquities.bind(handlers.showEquities);
         this.searchHand.bind(handlers.searchHand);
         this.clearHandsFilter.bind(handlers.clearHandsFilter);
         // this.shareHand.bind(handlers.shareHand);

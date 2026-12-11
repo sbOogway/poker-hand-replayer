@@ -55,6 +55,9 @@ export default class Controller {
       showBigBlinds: {
         click: this.handleShowBigBlinds_onClick,
       },
+      showEquities: {
+        click: this.handleShowBigBlinds_onClick,
+      },
       searchHand: {
         click: this.handleSearchHand_onClick,
       },
