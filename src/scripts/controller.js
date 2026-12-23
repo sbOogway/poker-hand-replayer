@@ -2,6 +2,7 @@ import View from "./view";
 import Model from "./model";
 import enums from "@/scripts/units/enums";
 import fns from "@/scripts/units/fns";
+import sounds from "@/scripts/units/sounds";
 
 export default class Controller {
   static mousePoint = {};
@@ -57,6 +58,9 @@ export default class Controller {
       },
       showEquities: {
         click: this.handleShowBigBlinds_onClick,
+      },
+      showSounds: {
+        click: this.handleShowSounds_onClick,
       },
       searchHand: {
         click: this.handleSearchHand_onClick,
@@ -334,6 +338,8 @@ export default class Controller {
     this.view.render(history, this.model.mainInfo);
 
     this.view.updateNavigation(enables);
+
+    sounds.play(history);
   };
 
   /**
@@ -345,6 +351,13 @@ export default class Controller {
     if (!history || !this.model.mainInfo) return;
 
     this.view.render(history, this.model.mainInfo);
+  };
+
+  handleShowSounds_onClick = () => {
+    sounds.enabled = this.view.showSounds.checked;
+
+    // Short preview, so it is clear that the sound works
+    if (sounds.enabled) sounds.play(this.model.getHistory());
   };
 
   handleSearchHand_onClick = () => {
@@ -389,6 +402,8 @@ export default class Controller {
     this.view.render(history, this.model.mainInfo);
 
     this.view.updateNavigation(enables);
+
+    sounds.play(history);
   };
 
   handlerPreviousAction_onClick = () => {
@@ -432,6 +447,8 @@ export default class Controller {
     this.view.render(history, this.model.mainInfo);
 
     this.view.updateNavigation(enables);
+
+    sounds.play(history);
   };
 
   handlerNextHand_onClick = () => {
@@ -450,6 +467,8 @@ export default class Controller {
     this.view.render(history, this.model.mainInfo);
 
     this.view.updateNavigation(enables);
+
+    sounds.play(history);
   };
 
   handlerShareHand_onClick = async () => {
