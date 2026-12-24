@@ -9,6 +9,7 @@ import HandsList from "./controls/hand-list";
 import displayPositions from "./units/display-positions";
 import fns, { pointInRect } from "./units/fns";
 import CheckBox from "./controls/checkbox";
+import sounds from "./units/sounds";
 
 export default class View {
 
@@ -82,6 +83,7 @@ export default class View {
             handsList: handsListRect,
             showBigBlinds: showBBsRect,
             showEquities: showEquitiesRect,
+            showSounds: showSoundsRect,
             searchHand: searchHandRect,
             clearHandFilter: clearRect,
             // shareHand: shareHandRect,
@@ -109,6 +111,10 @@ export default class View {
         showEquitiesRect.x = showBBsRect.x + this.showBigBlinds.rect.width + 12;
         this.showEquities = new CheckBox(this, showEquitiesRect, 'equities');
         this.showEquities.checked = true;
+
+        showSoundsRect.x = showEquitiesRect.x + this.showEquities.rect.width + 12;
+        this.showSounds = new CheckBox(this, showSoundsRect, 'sounds');
+        this.showSounds.checked = sounds.enabled;
 
         const hiddenNot3d = { state: buttonStates.hidden, is3d: false };
 
@@ -149,6 +155,7 @@ export default class View {
 
         this.showBigBlinds.setImage();
         this.showEquities.setImage();
+        this.showSounds.setImage();
 
         this.resetScreen();
     }
@@ -176,6 +183,7 @@ export default class View {
         this.handsList.bind(handlers.handsList);
         this.showBigBlinds.bind(handlers.showBigBlinds);
         this.showEquities.bind(handlers.showEquities);
+        this.showSounds.bind(handlers.showSounds);
         this.searchHand.bind(handlers.searchHand);
         this.clearHandsFilter.bind(handlers.clearHandsFilter);
         // this.shareHand.bind(handlers.shareHand);
