@@ -19,7 +19,7 @@ try {
 } catch (e) { /* uses the default */ }
 
 /**
- * Created on the first sound, browsers only allow audio after a user gesture
+ * Created on the first user gesture, see `unlock`
  */
 const getContext = () => {
 
@@ -34,7 +34,7 @@ const getContext = () => {
         limiter.connect(context.destination);
 
         master = context.createGain();
-        master.gain.value = 0.6;
+        master.gain.value = 1;
         master.connect(limiter);
 
         const length = Math.round(context.sampleRate * 0.25);
@@ -45,6 +45,34 @@ const getContext = () => {
 
     return context;
 };
+
+/**
+ * Safari (and every iOS browser) only starts audio from inside a user gesture.
+ * The playback runs on a timer, so the audio has to be started by the click
+ * itself, not by the first sound. Runs on every gesture because iOS suspends
+ * the audio again, ex: after a call or when changing tabs
+ */
+const unlock = () => {
+
+    if (!enabled) return;
+
+    try {
+
+        if (!getContext() || context.state === 'running') return;
+
+        // iOS: play even with the silent switch on, like a video
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+
+        context.resume().catch(() => { });
+
+    } catch (e) {
+        console.warn('Audio not available:', e);
+    }
+};
+
+['mousedown', 'mouseup', 'touchend', 'click', 'keydown', 'keyup'].forEach(type => {
+    window.addEventListener(type, unlock, true);
+});
 
 const envelope = (at, volume, duration) => {
 
@@ -164,6 +192,8 @@ export default {
     set enabled(value) {
 
         enabled = value;
+
+        unlock();
 
         try {
             window.localStorage.setItem(storageKey, value ? 'on' : 'off');
